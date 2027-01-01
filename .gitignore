@@ -1,0 +1,17 @@
+*.mht
+*.mhtml
+*.MHT
+*.MHTML
+*.html
+*.htm
+!index.html
+*.csv
+*.xlsx
+*.xls
+*.pdf
+data/
+upload/
+exports/
+private/
+.DS_Store
+node_modules/
