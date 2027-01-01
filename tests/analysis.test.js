@@ -84,3 +84,34 @@ test('campus entry days count distinct entrance dates, not dorm or exits',()=>{
   const count=run(`totalDays([{t:1000,z:'Ayazağa / Vadi kampüsü',dir:'in'},{t:2000,z:'Ayazağa / Vadi kampüsü',dir:'in'},{t:DAY,z:'Ayazağa / Vadi kampüsü',dir:'out'},{t:DAY,z:'Yurt · Örnek',dir:'in'}].filter(e=>isCampus(e.z)&&e.dir==='in'))`);
   assert.equal(count,1);
 });
+test('late departures are ordered on the arrival day even after midnight',()=>{
+  const {run}=setup();
+  const actual=run(`(()=>{
+    const a=Date.UTC(2026,7,1),b=a+5*DAY;
+    const sessions=[
+      {t:a+20*HOUR,end:a+23*HOUR},
+      {t:a+DAY+23*HOUR,end:a+2*DAY+6*HOUR},
+      {t:a+3*DAY+5*HOUR,end:a+3*DAY+8*HOUR}
+    ];
+    const e=latestVisitExit(sessions,a,b);
+    return JSON.stringify([exitValue(e),exitNote(e),e.end]);
+  })()`);
+  const r=JSON.parse(actual);
+  assert.equal(r[0],'06:00:00');
+  assert.match(r[1],/ertesi gün/);
+  assert.equal(r[2],Date.UTC(2026,7,3,6));
+});
+test('late departure includes an exit within the filter even if arrival is before it; excludes multi-day stays',()=>{
+  const {run}=setup();
+  assert.equal(run(`(()=>{
+    const a=Date.UTC(2026,7,2),b=a+DAY;
+    const s=[{t:a-HOUR,end:a+6*HOUR},{t:a-3*DAY,end:a+20*HOUR}];
+    return exitValue(latestVisitExit(s,a,b));
+  })()`),'06:00:00');
+  assert.equal(run('exitValue(latestVisitExit([],0,DAY))'),'—');
+});
+test('visit record displays both precise local times and both dates when overnight',()=>{
+  const {run}=setup();
+  assert.equal(run('visitRange({t:Date.UTC(2026,7,1,23,46,2),end:Date.UTC(2026,7,2,6,1,4)})'),'01.08.2026 23:46:02 → 02.08.2026 06:01:04');
+  assert.equal(run('visitRange({t:Date.UTC(2026,7,1,10,0,1),end:Date.UTC(2026,7,1,10,0,38)})'),'01.08.2026 · 10:00:01 → 10:00:38');
+});
