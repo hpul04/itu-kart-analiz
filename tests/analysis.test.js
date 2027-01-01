@@ -84,31 +84,28 @@ test('campus entry days count distinct entrance dates, not dorm or exits',()=>{
   const count=run(`totalDays([{t:1000,z:'Ayazağa / Vadi kampüsü',dir:'in'},{t:2000,z:'Ayazağa / Vadi kampüsü',dir:'in'},{t:DAY,z:'Ayazağa / Vadi kampüsü',dir:'out'},{t:DAY,z:'Yurt · Örnek',dir:'in'}].filter(e=>isCampus(e.z)&&e.dir==='in'))`);
   assert.equal(count,1);
 });
-test('late departures are ordered on the arrival day even after midnight',()=>{
+test('late departures compare actual clock time independently of arrival date or duration',()=>{
   const {run}=setup();
-  const actual=run(`(()=>{
-    const a=Date.UTC(2026,7,1),b=a+5*DAY;
-    const sessions=[
-      {t:a+20*HOUR,end:a+23*HOUR},
-      {t:a+DAY+23*HOUR,end:a+2*DAY+6*HOUR},
-      {t:a+3*DAY+5*HOUR,end:a+3*DAY+8*HOUR}
-    ];
-    const e=latestVisitExit(sessions,a,b);
-    return JSON.stringify([exitValue(e),exitNote(e),e.end]);
+  const result=run(`(()=>{
+    const a=Date.UTC(2026,7,1);
+    const events=[{t:a+20*HOUR+23*60000,dir:'out'},{t:a+23*HOUR,dir:'out'},{t:a+DAY+6*HOUR,dir:'out'}];
+    return clockValue(clockRecord(events,'out',7));
   })()`);
-  const r=JSON.parse(actual);
-  assert.equal(r[0],'06:00:00');
-  assert.match(r[1],/ertesi gün/);
-  assert.equal(r[2],Date.UTC(2026,7,3,6));
+  assert.equal(result,'06:00:00');
+  assert.equal(run(`clockValue(clockRecord([{t:20*HOUR+23*60000,dir:'out'},{t:23*HOUR,dir:'out'}],'out',7))`),'23:00:00');
 });
-test('late departure includes an exit within the filter even if arrival is before it; excludes multi-day stays',()=>{
+test('early entrances use activity day start; midnight is late not early',()=>{
   const {run}=setup();
-  assert.equal(run(`(()=>{
-    const a=Date.UTC(2026,7,2),b=a+DAY;
-    const s=[{t:a-HOUR,end:a+6*HOUR},{t:a-3*DAY,end:a+20*HOUR}];
-    return exitValue(latestVisitExit(s,a,b));
-  })()`),'06:00:00');
-  assert.equal(run('exitValue(latestVisitExit([],0,DAY))'),'—');
+  assert.equal(run(`clockValue(clockRecord([{t:3*60000,dir:'in'},{t:8*HOUR,dir:'in'},{t:17*HOUR,dir:'in'}],'in',7))`),'08:00:00');
+  assert.equal(run(`clockValue(clockRecord([{t:3*60000,dir:'in'},{t:8*HOUR,dir:'in'}],'in',0))`),'00:03:00');
+  assert.equal(run('clockValue(clockRecord([],"out",7))'),'—');
+});
+test('day boundary is configurable without changing the timestamp',()=>{
+  const {run}=setup();
+  assert.equal(run('activityClock(7*HOUR,7)'),0);
+  assert.equal(run('activityClock(6*HOUR,7)'),23*3600000);
+  assert.equal(run('activityClock(6*HOUR,5)'),3600000);
+  assert.match(run('clockNote({t:Date.UTC(2026,7,2,6)},7)'),/gece dilimi/);
 });
 test('visit record displays both precise local times and both dates when overnight',()=>{
   const {run}=setup();
