@@ -56,3 +56,31 @@ test('transition measured only for different locations on same day',()=>{
   assert.equal(run(`transfers([{t:1000,z:'A',g:'x',dir:'out'},{t:5000,z:'B',g:'y',dir:'in'}])[0].ms`),4000);
   assert.equal(run(`transfers([{t:1000,z:'A',g:'x',dir:'out'},{t:5000,z:'A',g:'y',dir:'in'}]).length`),0);
 });
+test('minute-rounded copies retain the more precise time and respect intervening opposite events',()=>{
+  const {run}=setup();
+  const value=run(`(()=>{
+    const r=cleanup([
+      {t:60000,g:'A',z:'Kütüphane',dir:'in'},
+      {t:100000,g:'A',z:'Kütüphane',dir:'in'},
+      {t:180000,g:'B',z:'Kütüphane',dir:'out'},
+      {t:241000,g:'B',z:'Kütüphane',dir:'out'}
+    ],5,true);
+    return JSON.stringify({times:r.out.map(e=>e.t),duplicates:r.duplicates.length,ms:matchSessions(r.out).sessions[0].ms})
+  })()`);
+  assert.deepEqual(JSON.parse(value),{times:[100000,241000],duplicates:2,ms:141000});
+});
+test('indoor visits with a conflicting campus exit are not counted',()=>{
+  const {run}=setup();
+  const out=run(`matchSessions([{t:1000,z:'Kütüphane',g:'A',dir:'in'},{t:3000,z:'Ayazağa / Vadi kampüsü',g:'B',dir:'out'},{t:10000,z:'Kütüphane',g:'A',dir:'out'}]).sessions.length`);
+  assert.equal(out,0);
+});
+test('meal transactions are point events for observed intervals, never dwell times',()=>{
+  const {run}=setup();
+  const value=run(`JSON.stringify(transfers([{t:1000,z:'Kütüphane',g:'A',dir:'out'},{t:5000,z:'Kütüphane',g:'B',dir:'in'}],[{t:3000,amount:-50}]).map(r=>[r.from,r.to,r.ms]))`);
+  assert.deepEqual(JSON.parse(value),[['Kütüphane','Yemekhane',2000],['Yemekhane','Kütüphane',2000]]);
+});
+test('campus entry days count distinct entrance dates, not dorm or exits',()=>{
+  const {run}=setup();
+  const count=run(`totalDays([{t:1000,z:'Ayazağa / Vadi kampüsü',dir:'in'},{t:2000,z:'Ayazağa / Vadi kampüsü',dir:'in'},{t:DAY,z:'Ayazağa / Vadi kampüsü',dir:'out'},{t:DAY,z:'Yurt · Örnek',dir:'in'}].filter(e=>isCampus(e.z)&&e.dir==='in'))`);
+  assert.equal(count,1);
+});

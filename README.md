@@ -21,29 +21,28 @@ cd itu-kart-analiz
 
 - `index.html` dosyasını güncel Chrome, Edge, Firefox veya Safari'de aç. Python, Node.js, sunucu, kurulum ve API anahtarı gerekmez.
 - **Dosya seç** ile kaydettiğin dosyayı yükle. Aynı kişiye ait birden fazla dönem dosyasını birlikte de seçebilirsin; birebir kopyalar birleştirilir.
-- Başlangıç, bitiş tarihini, istersen hazır yılı ve konumu seç. Bitiş tarihi dahildir.
+- Başlangıç, bitiş tarihini ve istersen hazır yılı seç. Bitiş tarihi dahildir. Konuma göre arama, detaylı kayıtlar bölümündedir.
 - Başka bir kişinin verisini analiz etmek için yeni dosya seç; önceki veri kümesi değiştirilir. Farklı kişilerin dosyalarını birlikte yükleme.
-- Konum grupları yanlışsa **Konum eşleştirmelerini düzenle** bölümünden turnike isimlerini uygun ortak konumlara ata.
+- Konum grupları yanlışsa **Veri kalitesi ve gelişmiş ayarlar → Konum eşleştirmelerini düzenle** bölümünden turnike isimlerini uygun ortak konumlara ata.
 - Özeti veya seçtiğin ayrıntılı kayıt tablosunu **CSV** olarak indir; Excel veya LibreOffice ile açabilirsin.
 
 ## 3. İstatistikler
 
-- Kampüste ve diğer konumlarda toplam süre, eşleşen ziyaret sayısı, aktif günler.
-- Konum bazında en kısa, en uzun ve ortalama ziyaret; günlük süre rekorları ve aylık süreler.
-- En erken giriş, en geç çıkış, kapı kullanım sıklığı, en hızlı konum değişimleri.
-- Yıllık aktivite takvimi, ay/gün/saat yoğunluğu.
-- Yemekhane harcama ve bakiye yükleme toplamları, işlem tutarları ve aylık karşılaştırma.
-- Tekrarlanan, eksik ve olağan dışı uzun geçiş kayıtlarının ayrı listesi.
+- Kampüs kapısından giriş yapılan farklı günler, giriş sayısı, en erken giriş, en geç çıkış ve giriş kapıları.
+- Kütüphane ve diğer iç mekânlar için toplam eşleşen süre, giriş günü, ziyaret sayısı, en kısa, en uzun ve ortalama ziyaret, en erken giriş, en geç çıkış ve en uzun gün.
+- Kütüphane süresinin ve kampüs giriş günlerinin aylık dağılımı; kampüs giriş takvimi.
+- Yemekhane harcamaları ile mekân çıkış/giriş kayıtları arasındaki gözlenen zaman aralıkları (en kısa, ortanca ve en uzun).
+- Yurt hareketleri ayrı; ham kayıtlar, hatalı eşleşmeler ve gelişmiş ayarlar katlanabilir bölümlerde.
 
 ## 4. Analiz varsayımları
 
 - Portal tablosu tarihleri yerel duvar saati olarak yorumlanır; cihazın saat dilimine göre kaydırılmaz.
-- Aynı turnike ve yönde varsayılan 5 saniye içindeki tekrarlar birleştirilir. Tolerans arayüzden değiştirilebilir. Birden fazla dosyada birebir aynı kayıtlar önce tekilleştirilir.
-- Bir konumdaki giriş, sonraki uygun çıkışla eşleştirilir. Arka arkaya farklı girişler görülürse önceki giriş belirsiz sayılır; varsayımsal süre üretilmez. 24 saati aşan normal mekân / 7 günü aşan yurt eşleşmeleri incelemeye ayrılır.
+- Aynı konumdaki aynı turnike ve yönde varsayılan 5 saniye içindeki tekrarlar birleştirilir. Aynı turnike/yönde biri tam dakika, diğeri saniyeli ve fark en fazla 90 saniye olan komşu kayıtlar muhtemel kopya olarak değerlendirilir; saniyeli kayıt korunur. Bu sezgisel düzeltme ve yakın tekrar toleransı gelişmiş ayarlardan değiştirilebilir. Birden fazla dosyada birebir aynı kayıtlar önce tekilleştirilir.
+- Bir konumdaki giriş, sonraki uygun çıkışla eşleştirilir. Arka arkaya farklı girişler görülürse önceki giriş belirsiz sayılır; varsayımsal süre üretilmez. 24 saati aşan normal mekân / 7 günü aşan yurt eşleşmeleri incelemeye ayrılır. İç mekândaki eşleşme aralığında kampüsten çıkış veya başka konuma giriş görülürse süre belirsiz sayılır.
 - Ayazağa ve Vadi (Borsa) kapıları varsayılan olarak aynı kampüs sınırıdır. Yurt isimleri ayrı korunur ve son turnike numarası kaldırılır. Bilinmeyen mekânlar adlarına göre gruplanır. Otomatik eşleştirme kusursuz olmayabilir; arayüzden düzeltilebilir.
-- Kampüs ve iç mekân süreleri örtüşebileceği için birbirine eklenmez. Kampüs toplamı yalnızca kampüs sınırı eşleşmeleridir; kampüs kaydı günü süre eşleştirmesinden farklı bir ölçüdür.
+- Kampüse giriş günü, yalnızca kampüs kapılarında giriş kaydı bulunan benzersiz tarihtir. Çıkış yapılan ancak giriş basışı olmayan günler ve yurt hareketleri bu sayıya dahil değildir. Kampüs ve iç mekân süreleri örtüşebileceği için birbirine eklenmez. Kampüs süre eşleşmeleri yalnızca gelişmiş bölümde gösterilir; gerçek toplam kampüs süresi olarak yorumlanmaz. Yurt kart hareketi günleri yurtta kalınan gece sayısı değildir.
 - Tarih filtresi tüm veri kümesinde eşleştirme yapıldıktan sonra uygulanır. Sınırı aşan ziyaretin sadece seçili dönemdeki süresi sayılır; tam ziyaret rekorlarına dahil edilmez.
-- En hızlı konum değişimi, aynı gün içinde farklı konumlardaki ardışık çıkış ve girişin zaman farkıdır (en çok 6 saat). GPS verisi olmadığından gerçek rota, mesafe, yürüyüş hızı veya en kısa fiziksel yol hesaplanamaz.
+- Mekân aralığı aynı gün içinde farklı kampüs içi konumlardaki ardışık çıkış → giriş, çıkış → yemekhane harcaması veya yemekhane harcaması → giriş zaman farkıdır (en çok 3 saat). Kampüs ve yurt kapıları aradaki kayıt zincirini keser. Yemekhane kaydı bir işlem anıdır; mekânda geçirilen süre veya yürüyüş süresi değildir. GPS verisi olmadığından fiziksel yol ve mesafe hesaplanamaz.
 - Yemekhane harcama adedi öğün sayısı olarak değerlendirilmez; tek işlem birden fazla öğün olabilir.
 - Eksik, mükerrer veya farklı anlamda kullanılan turnike kayıtları süreleri azaltabilir ya da etkileyebilir. Sonuçları veri kalitesi bölümüyle birlikte değerlendir.
 
@@ -59,4 +58,5 @@ Uygulama yüklenen veriyi tarayıcı belleğinde işler. İnternete veri gönder
 ```bash
 node --test tests/analysis.test.js
 ```
+
 
