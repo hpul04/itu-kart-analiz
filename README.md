@@ -1,6 +1,6 @@
 # İTÜ Kart Analizi
 
-İTÜ Portal'daki kart hareketlerinden tarih aralığına göre geçiş, ziyaret süresi ve yemekhane istatistikleri üreten, tarayıcıda çalışan bağımsız bir araçtır. Herhangi bir yıla veya kişiye sabitlenmiş değildir.
+İTÜ Portal'daki kart hareketlerinden tarih aralığına göre geçiş, ziyaret süresi ve yemekhane istatistikleri üreten, tarayıcıda çalışan bağımsız bir araçtır.
 
 ## 1. Veriyi kaydet
 
@@ -51,8 +51,6 @@ cd itu-kart-analiz
 
 Uygulama yüklenen veriyi tarayıcı belleğinde işler. İnternete veri göndermez, harici kütüphane/API kullanmaz, kalıcı tarayıcı depolaması yapmaz. Sayfa yenilenince veriler silinir. Kart numarası ve kişi adı analizde kullanılmaz.
 
-Kendi portal dosyalarını, ekran görüntülerini veya dışa aktardığın kişisel CSV dosyalarını Git'e ekleme. `.gitignore` yaygın kişisel dosya türlerini ve veri klasörlerini dışlar.
-
 ## 6. Geliştirme ve test
 
 - `index.html`: arayüz, CSS, MHT/HTML ayrıştırma, analiz ve CSV dışa aktarma.
@@ -62,4 +60,3 @@ Kendi portal dosyalarını, ekran görüntülerini veya dışa aktardığın ki�
 node --test tests/analysis.test.js
 ```
 
-Tarayıcı arayüzü üzerinde değişiklik yaparsan gerçek bir MHT/HTML örneğiyle de tarih filtresi, konum eşleştirme ve CSV indirmeyi kontrol et. Gerçek kişisel örnekleri repoya koyma.
